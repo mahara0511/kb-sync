@@ -1,0 +1,237 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1210" width="1680" height="1210" font-family="'Segoe UI', 'Open Sans', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#707070"/>
+    </marker>
+    <style>
+      .name  { font-size: 18px; font-weight: 700; fill: #fff; text-anchor: middle; }
+      .sname { font-size: 16px; font-weight: 700; fill: #fff; text-anchor: middle; }
+      .type  { font-size: 11px; fill: #fff; text-anchor: middle; opacity: .92; }
+      .desc  { font-size: 13px; fill: #fff; text-anchor: middle; }
+      .sdesc { font-size: 12px; fill: #fff; text-anchor: middle; }
+      .rel   { stroke: #707070; stroke-width: 1.6; stroke-dasharray: 7 5; fill: none; marker-end: url(#arrow); }
+      .lbl   { font-size: 12.5px; fill: #555; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+      .tech  { font-size: 10.5px; fill: #8a8a8a; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+      .bnd   { fill: none; stroke: #6b8fc4; stroke-width: 1.5; stroke-dasharray: 10 6; }
+      .bname { font-size: 15px; font-weight: 700; fill: #1168bd; }
+      .btype { font-size: 11px; fill: #1168bd; }
+      .title { font-size: 20px; fill: #222; }
+      .cap   { font-size: 12.5px; fill: #777; }
+      .key   { font-size: 11.5px; fill: #444; }
+    </style>
+  </defs>
+
+  <rect width="1680" height="1210" fill="#fff"/>
+
+  <!-- ===== People ===== -->
+  <g>
+    <circle cx="400" cy="62" r="40" fill="#08427b"/>
+    <rect x="260" y="100" width="280" height="130" rx="40" fill="#08427b"/>
+    <text class="name" x="400" y="146">Support End-User</text>
+    <text class="type" x="400" y="164">[Person]</text>
+    <text class="desc" x="400" y="190">An OptiSigns customer who needs help</text>
+    <text class="desc" x="400" y="207">with screens, content and apps.</text>
+  </g>
+  <g>
+    <circle cx="1050" cy="62" r="40" fill="#08427b"/>
+    <rect x="910" y="100" width="280" height="130" rx="40" fill="#08427b"/>
+    <text class="name" x="1050" y="146">Maintainer</text>
+    <text class="type" x="1050" y="164">[Person]</text>
+    <text class="desc" x="1050" y="190">Operates the sync job and</text>
+    <text class="desc" x="1050" y="207">monitors its daily runs.</text>
+  </g>
+
+  <!-- ===== System boundary ===== -->
+  <rect class="bnd" x="40" y="318" width="1190" height="582" rx="4"/>
+  <text class="bname" x="58" y="868">OptiBot</text>
+  <text class="btype" x="58" y="886">[Software System]</text>
+
+  <!-- ===== Containers (applications) ===== -->
+  <g>
+    <rect x="80" y="340" width="250" height="150" rx="6" fill="#438dd5"/>
+    <text class="name" x="205" y="388">OptiBot CLI</text>
+    <text class="type" x="205" y="406">[Container: Python script]</text>
+    <text class="desc" x="205" y="434">scripts/ask.py: ask OptiBot</text>
+    <text class="desc" x="205" y="451">from the terminal and see</text>
+    <text class="desc" x="205" y="468">the cited articles.</text>
+  </g>
+  <g>
+    <rect x="420" y="340" width="300" height="150" rx="6" fill="#438dd5"/>
+    <text class="name" x="570" y="388">Chat API</text>
+    <text class="type" x="570" y="406">[Container: Python, FastAPI]</text>
+    <text class="desc" x="570" y="434">Multi-turn chat with citations,</text>
+    <text class="desc" x="570" y="451">feedback, health and run status.</text>
+    <text class="desc" x="570" y="468">Swagger UI at /docs.</text>
+  </g>
+  <g>
+    <rect x="900" y="340" width="300" height="150" rx="6" fill="#438dd5"/>
+    <text class="name" x="1050" y="388">Sync Job</text>
+    <text class="type" x="1050" y="406">[Container: Python 3.12, Docker]</text>
+    <text class="desc" x="1050" y="434">Scrapes, cleans and diffs articles,</text>
+    <text class="desc" x="1050" y="451">uploads only the delta, logs counts,</text>
+    <text class="desc" x="1050" y="468">then exits.</text>
+  </g>
+
+  <!-- ===== Containers (data stores) ===== -->
+  <g>
+    <ellipse cx="530" cy="776" rx="110" ry="14" fill="#438dd5"/>
+    <rect x="420" y="654" width="220" height="122" fill="#438dd5"/>
+    <ellipse cx="530" cy="654" rx="110" ry="14" fill="#438dd5" stroke="#2e6295" stroke-width="1.5"/>
+    <text class="sname" x="530" y="696">Chat Database</text>
+    <text class="type" x="530" y="713">[Container: SQLite]</text>
+    <text class="sdesc" x="530" y="738">Conversations, messages,</text>
+    <text class="sdesc" x="530" y="754">citations and feedback.</text>
+  </g>
+  <g>
+    <ellipse cx="790" cy="776" rx="90" ry="14" fill="#438dd5"/>
+    <rect x="700" y="654" width="180" height="122" fill="#438dd5"/>
+    <ellipse cx="790" cy="654" rx="90" ry="14" fill="#438dd5" stroke="#2e6295" stroke-width="1.5"/>
+    <text class="sname" x="790" y="696">Run Report</text>
+    <text class="type" x="790" y="713">[Container: JSON file]</text>
+    <text class="sdesc" x="790" y="738">last_run.json: counts</text>
+    <text class="sdesc" x="790" y="754">of the latest sync.</text>
+  </g>
+  <g>
+    <ellipse cx="1100" cy="776" rx="120" ry="14" fill="#438dd5"/>
+    <rect x="980" y="654" width="240" height="122" fill="#438dd5"/>
+    <ellipse cx="1100" cy="654" rx="120" ry="14" fill="#438dd5" stroke="#2e6295" stroke-width="1.5"/>
+    <text class="sname" x="1100" y="696">Markdown Corpus</text>
+    <text class="type" x="1100" y="713">[Container: Files]</text>
+    <text class="sdesc" x="1100" y="738">articles/&lt;slug&gt;.md: clean,</text>
+    <text class="sdesc" x="1100" y="754">readable copy of every article.</text>
+  </g>
+
+  <!-- ===== External systems ===== -->
+  <g>
+    <rect x="1340" y="100" width="280" height="140" rx="6" fill="#999"/>
+    <text class="name" x="1480" y="146">GitHub</text>
+    <text class="type" x="1480" y="164">[Software System]</text>
+    <text class="desc" x="1480" y="190">Source code and an optional</text>
+    <text class="desc" x="1480" y="207">public run report (Gist).</text>
+  </g>
+  <g>
+    <rect x="1340" y="340" width="280" height="150" rx="6" fill="#999"/>
+    <text class="name" x="1480" y="388">GitHub Actions</text>
+    <text class="type" x="1480" y="406">[Software System]</text>
+    <text class="desc" x="1480" y="434">Scheduled workflow: runs</text>
+    <text class="desc" x="1480" y="451">the container daily, keeps</text>
+    <text class="desc" x="1480" y="468">logs + last_run.json artifact.</text>
+  </g>
+  <g>
+    <rect x="1340" y="640" width="280" height="150" rx="6" fill="#999"/>
+    <text class="name" x="1480" y="688">Zendesk Help Center</text>
+    <text class="type" x="1480" y="706">[Software System]</text>
+    <text class="desc" x="1480" y="734">support.optisigns.com: the</text>
+    <text class="desc" x="1480" y="751">source of truth for all</text>
+    <text class="desc" x="1480" y="768">support articles.</text>
+  </g>
+  <g>
+    <rect x="560" y="960" width="320" height="150" rx="6" fill="#999"/>
+    <text class="name" x="720" y="1008">Google Gemini API</text>
+    <text class="type" x="720" y="1026">[Software System]</text>
+    <text class="desc" x="720" y="1054">File Search store (documents, chunks,</text>
+    <text class="desc" x="720" y="1071">embeddings) and the generateContent</text>
+    <text class="desc" x="720" y="1088">LLM that writes the answers.</text>
+  </g>
+
+  <!-- ===== Relationships ===== -->
+  <!-- End-user -> CLI -->
+  <path class="rel" d="M350,232 L245,338"/>
+  <text class="lbl" x="280" y="258" text-anchor="end">Asks questions</text>
+  <text class="lbl" x="280" y="273" text-anchor="end">using</text>
+  <text class="tech" x="280" y="287" text-anchor="end">[Terminal]</text>
+
+  <!-- End-user -> Chat API -->
+  <path class="rel" d="M450,232 L540,338"/>
+  <text class="lbl" x="500" y="264">Asks questions using</text>
+  <text class="tech" x="500" y="279">[JSON/HTTPS, Swagger UI]</text>
+
+  <!-- Maintainer -> Sync Job -->
+  <path class="rel" d="M1050,232 L1050,338"/>
+  <text class="lbl" x="1060" y="258">Runs on demand,</text>
+  <text class="lbl" x="1060" y="273">reads logs</text>
+  <text class="tech" x="1060" y="287">[Docker, CLI]</text>
+
+  <!-- Maintainer -> GitHub -->
+  <path class="rel" d="M1192,165 L1338,165"/>
+  <text class="lbl" x="1265" y="151" text-anchor="middle">Reads run reports</text>
+  <text class="tech" x="1265" y="185" text-anchor="middle">[HTTPS]</text>
+
+  <!-- Sync Job -> GitHub -->
+  <path class="rel" d="M1170,338 L1400,242"/>
+  <text class="lbl" x="1300" y="303">Publishes run</text>
+  <text class="lbl" x="1300" y="318">report to</text>
+  <text class="tech" x="1300" y="332">[JSON/HTTPS]</text>
+
+  <!-- GitHub Actions -> Sync Job -->
+  <path class="rel" d="M1338,415 L1202,415"/>
+  <text class="lbl" x="1284" y="401" text-anchor="middle">Triggers daily</text>
+  <text class="tech" x="1284" y="436" text-anchor="middle">[Cron 03:00 UTC]</text>
+
+  <!-- Sync Job -> Zendesk -->
+  <path class="rel" d="M1190,492 L1360,638"/>
+  <text class="lbl" x="1292" y="550">Reads published</text>
+  <text class="lbl" x="1292" y="565">articles from</text>
+  <text class="tech" x="1292" y="579">[JSON/HTTPS]</text>
+
+  <!-- Sync Job -> Markdown -->
+  <path class="rel" d="M1110,492 L1110,638"/>
+  <text class="lbl" x="1120" y="560">Writes</text>
+  <text class="tech" x="1120" y="574">[Markdown files]</text>
+
+  <!-- Sync Job -> Run Report -->
+  <path class="rel" d="M920,492 L830,638"/>
+  <text class="lbl" x="888" y="560">Writes</text>
+  <text class="tech" x="888" y="574">[JSON]</text>
+
+  <!-- Chat API -> Run Report -->
+  <path class="rel" d="M712,492 L762,638"/>
+  <text class="lbl" x="727" y="560" text-anchor="end">Reads</text>
+  <text class="tech" x="727" y="574" text-anchor="end">[JSON]</text>
+
+  <!-- Chat API -> Chat DB -->
+  <path class="rel" d="M530,492 L530,638"/>
+  <text class="lbl" x="520" y="553" text-anchor="end">Reads from and</text>
+  <text class="lbl" x="520" y="568" text-anchor="end">writes to</text>
+  <text class="tech" x="520" y="582" text-anchor="end">[SQL]</text>
+
+  <!-- Chat API -> Gemini (channel between Chat DB and Run Report) -->
+  <path class="rel" d="M670,492 L670,958"/>
+  <text class="lbl" x="660" y="836" text-anchor="end">Asks questions of</text>
+  <text class="tech" x="660" y="850" text-anchor="end">[generateContent, JSON/HTTPS]</text>
+
+  <!-- CLI -> Gemini -->
+  <path class="rel" d="M205,492 L205,1035 L558,1035"/>
+  <text class="lbl" x="380" y="1025" text-anchor="middle">Asks questions of</text>
+  <text class="tech" x="380" y="1053" text-anchor="middle">[generateContent, JSON/HTTPS]</text>
+
+  <!-- Sync Job -> Gemini (channel between Run Report and Markdown) -->
+  <path class="rel" d="M940,492 L940,1035 L882,1035"/>
+  <text class="lbl" x="952" y="826">Uploads, lists and</text>
+  <text class="lbl" x="952" y="841">deletes documents in</text>
+  <text class="tech" x="952" y="855">[File Search, JSON/HTTPS]</text>
+
+  <!-- ===== Key ===== -->
+  <g transform="translate(1340,880)">
+    <text class="key" x="0" y="0" font-weight="700">Key</text>
+    <rect x="0" y="12" width="22" height="14" rx="5" fill="#08427b"/>
+    <text class="key" x="30" y="24">Person</text>
+    <rect x="0" y="36" width="22" height="14" rx="2" fill="#438dd5"/>
+    <text class="key" x="30" y="48">Container (application)</text>
+    <ellipse cx="11" cy="66" rx="11" ry="4" fill="#438dd5"/>
+    <rect x="0" y="66" width="22" height="10" fill="#438dd5"/>
+    <ellipse cx="11" cy="76" rx="11" ry="4" fill="#438dd5"/>
+    <ellipse cx="11" cy="66" rx="11" ry="4" fill="#438dd5" stroke="#2e6295"/>
+    <text class="key" x="30" y="76">Container (data store)</text>
+    <rect x="0" y="92" width="22" height="14" rx="2" fill="#999"/>
+    <text class="key" x="30" y="104">External system</text>
+    <rect x="0" y="118" width="22" height="14" fill="none" stroke="#6b8fc4" stroke-dasharray="4 3"/>
+    <text class="key" x="30" y="130">System boundary</text>
+    <path d="M0,152 L22,152" stroke="#707070" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+    <text class="key" x="30" y="156">Relationship</text>
+  </g>
+
+  <!-- ===== Title ===== -->
+  <text class="title" x="40" y="1160">[Container] OptiBot</text>
+  <text class="cap" x="40" y="1182">The container diagram for OptiBot: the applications and data stores inside the system and how they talk to external systems.</text>
+</svg>

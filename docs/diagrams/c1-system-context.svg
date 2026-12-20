@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 900" width="1240" height="900" font-family="'Segoe UI', 'Open Sans', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#707070"/>
+    </marker>
+    <style>
+      .name  { font-size: 18px; font-weight: 700; fill: #fff; text-anchor: middle; }
+      .type  { font-size: 11px; fill: #fff; text-anchor: middle; opacity: .9; }
+      .desc  { font-size: 13px; fill: #fff; text-anchor: middle; }
+      .rel   { stroke: #707070; stroke-width: 1.6; stroke-dasharray: 7 5; fill: none; marker-end: url(#arrow); }
+      .lbl   { font-size: 12.5px; fill: #555; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+      .tech  { font-size: 10.5px; fill: #8a8a8a; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+      .title { font-size: 20px; fill: #222; }
+      .cap   { font-size: 12.5px; fill: #777; }
+      .key   { font-size: 11.5px; fill: #444; }
+    </style>
+  </defs>
+
+  <rect width="1240" height="900" fill="#fff"/>
+
+  <!-- ===== People ===== -->
+  <g>
+    <circle cx="420" cy="62" r="40" fill="#08427b"/>
+    <rect x="280" y="100" width="280" height="130" rx="40" fill="#08427b"/>
+    <text class="name" x="420" y="146">Support End-User</text>
+    <text class="type" x="420" y="164">[Person]</text>
+    <text class="desc" x="420" y="190">An OptiSigns customer who needs help</text>
+    <text class="desc" x="420" y="207">with screens, content and apps.</text>
+  </g>
+  <g>
+    <circle cx="820" cy="62" r="40" fill="#08427b"/>
+    <rect x="680" y="100" width="280" height="130" rx="40" fill="#08427b"/>
+    <text class="name" x="820" y="146">Maintainer</text>
+    <text class="type" x="820" y="164">[Person]</text>
+    <text class="desc" x="820" y="190">Operates the sync job and</text>
+    <text class="desc" x="820" y="207">monitors its daily runs.</text>
+  </g>
+
+  <!-- ===== System in scope ===== -->
+  <g>
+    <rect x="460" y="360" width="320" height="160" rx="6" fill="#1168bd"/>
+    <text class="name" x="620" y="410">OptiBot</text>
+    <text class="type" x="620" y="428">[Software System]</text>
+    <text class="desc" x="620" y="456">Mirrors the help center into a searchable</text>
+    <text class="desc" x="620" y="473">knowledge base every day and answers</text>
+    <text class="desc" x="620" y="490">support questions with cited article URLs.</text>
+  </g>
+
+  <!-- ===== External systems ===== -->
+  <g>
+    <rect x="40" y="365" width="260" height="150" rx="6" fill="#999"/>
+    <text class="name" x="170" y="412">GitHub Actions</text>
+    <text class="type" x="170" y="430">[Software System]</text>
+    <text class="desc" x="170" y="457">Scheduled workflow: runs the</text>
+    <text class="desc" x="170" y="474">sync container once a day and</text>
+    <text class="desc" x="170" y="491">keeps logs and run reports.</text>
+  </g>
+  <g>
+    <rect x="940" y="365" width="260" height="150" rx="6" fill="#999"/>
+    <text class="name" x="1070" y="412">GitHub</text>
+    <text class="type" x="1070" y="430">[Software System]</text>
+    <text class="desc" x="1070" y="457">Hosts the source code and an</text>
+    <text class="desc" x="1070" y="474">optional public run report</text>
+    <text class="desc" x="1070" y="491">(Gist: last_run.json).</text>
+  </g>
+  <g>
+    <rect x="260" y="650" width="300" height="150" rx="6" fill="#999"/>
+    <text class="name" x="410" y="697">Zendesk Help Center</text>
+    <text class="type" x="410" y="715">[Software System]</text>
+    <text class="desc" x="410" y="742">support.optisigns.com: the source</text>
+    <text class="desc" x="410" y="759">of truth for all support articles.</text>
+  </g>
+  <g>
+    <rect x="680" y="650" width="300" height="150" rx="6" fill="#999"/>
+    <text class="name" x="830" y="697">Google Gemini API</text>
+    <text class="type" x="830" y="715">[Software System]</text>
+    <text class="desc" x="830" y="742">File Search store (chunks, embeddings)</text>
+    <text class="desc" x="830" y="759">and the LLM that writes the answers.</text>
+  </g>
+
+  <!-- ===== Relationships ===== -->
+  <!-- End-user -> OptiBot -->
+  <path class="rel" d="M450,232 L560,358"/>
+  <text class="lbl" x="497" y="282" text-anchor="end">Asks support</text>
+  <text class="lbl" x="497" y="297" text-anchor="end">questions using</text>
+  <text class="tech" x="497" y="311" text-anchor="end">[CLI, JSON/HTTPS]</text>
+
+  <!-- Maintainer -> OptiBot -->
+  <path class="rel" d="M790,232 L680,358"/>
+  <text class="lbl" x="743" y="282">Configures and</text>
+  <text class="lbl" x="743" y="297">monitors</text>
+  <text class="tech" x="743" y="311">[Env vars, logs]</text>
+
+  <!-- Maintainer -> GitHub -->
+  <path class="rel" d="M962,170 L1070,363"/>
+  <text class="lbl" x="1030" y="250">Reads run reports</text>
+  <text class="lbl" x="1030" y="265">from</text>
+  <text class="tech" x="1030" y="279">[HTTPS]</text>
+
+  <!-- GitHub Actions -> OptiBot -->
+  <path class="rel" d="M302,440 L458,440"/>
+  <text class="lbl" x="380" y="413" text-anchor="middle">Triggers the daily</text>
+  <text class="lbl" x="380" y="428" text-anchor="middle">sync (03:00 UTC)</text>
+  <text class="tech" x="380" y="459" text-anchor="middle">[Scheduled workflow]</text>
+
+  <!-- OptiBot -> GitHub -->
+  <path class="rel" d="M782,440 L938,440"/>
+  <text class="lbl" x="860" y="413" text-anchor="middle">Publishes run</text>
+  <text class="lbl" x="860" y="428" text-anchor="middle">reports to</text>
+  <text class="tech" x="860" y="459" text-anchor="middle">[JSON/HTTPS]</text>
+
+  <!-- OptiBot -> Zendesk -->
+  <path class="rel" d="M560,522 L410,648"/>
+  <text class="lbl" x="474" y="578" text-anchor="end">Reads published</text>
+  <text class="lbl" x="474" y="593" text-anchor="end">articles from</text>
+  <text class="tech" x="474" y="607" text-anchor="end">[JSON/HTTPS]</text>
+
+  <!-- OptiBot -> Gemini -->
+  <path class="rel" d="M680,522 L830,648"/>
+  <text class="lbl" x="766" y="578">Uploads articles to</text>
+  <text class="lbl" x="766" y="593">and asks questions of</text>
+  <text class="tech" x="766" y="607">[JSON/HTTPS]</text>
+
+  <!-- ===== Key ===== -->
+  <g transform="translate(1010,660)">
+    <text class="key" x="0" y="0" font-weight="700">Key</text>
+    <rect x="0" y="12" width="22" height="14" rx="5" fill="#08427b"/>
+    <text class="key" x="30" y="24">Person</text>
+    <rect x="0" y="36" width="22" height="14" rx="2" fill="#1168bd"/>
+    <text class="key" x="30" y="48">System in scope</text>
+    <rect x="0" y="60" width="22" height="14" rx="2" fill="#999"/>
+    <text class="key" x="30" y="72">External system</text>
+    <path d="M0,92 L22,92" stroke="#707070" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+    <text class="key" x="30" y="96">Relationship</text>
+  </g>
+
+  <!-- ===== Title ===== -->
+  <text class="title" x="40" y="852">[System Context] OptiBot</text>
+  <text class="cap" x="40" y="874">The system context diagram for OptiBot: who uses it and which external systems it depends on.</text>
+</svg>
