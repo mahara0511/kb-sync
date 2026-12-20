@@ -1,0 +1,9 @@
+beautifulsoup4==4.15.0
+fastapi==0.168.3
+google-genai==3.12.0
+markdownify==1.2.4
+openai==3.74.1
+python-dotenv==1.2.4
+requests==2.34.2
+tiktoken==0.14.0
+uvicorn==0.58.0

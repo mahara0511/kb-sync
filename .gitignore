@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.tiktoken/
+# assignment brief and other local PDFs
+*.pdf
+chat.db
+last_run.json
+out/
