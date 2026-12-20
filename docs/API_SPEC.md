@@ -73,8 +73,8 @@ python scripts/ask.py "How do I add a YouTube video?"          # assistant
 // RunSummary (SUMMARY line and last_run.json)
 {
   "run_id": "4f1c2e1a-…",
-  "started_at": "2026-12-21T03:00:01Z",
-  "finished_at": "2026-12-21T03:00:32Z",
+  "started_at": "2026-12-21T10:00:01Z",
+  "finished_at": "2026-12-21T10:00:32Z",
   "dry_run": false,
   "status": "success",               // success | partial
   "source": { "articles_fetched": 399, "drafts_skipped": 0, "pages": 4 },

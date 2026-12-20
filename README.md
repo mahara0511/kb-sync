@@ -50,7 +50,7 @@ The container runs one sync and exits with code `0`. Exit code `1` means a confi
 
 ## 5. Daily job (GitHub Actions)
 
-[`.github/workflows/daily-sync.yml`](.github/workflows/daily-sync.yml) builds the image and runs `main.py` every day at 03:00 UTC. To set it up on a fork:
+[`.github/workflows/daily-sync.yml`](.github/workflows/daily-sync.yml) builds the image and runs `main.py` every day at 10:00 UTC. To set it up on a fork:
 
 1. **Settings → Secrets and variables → Actions**: add secret `GEMINI_API_KEY` and variable `STORE_ID`.
 2. **Actions → Daily sync → Run workflow** to run it now. The schedule takes over after that.

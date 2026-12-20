@@ -421,7 +421,7 @@ stateDiagram-v2
 flowchart LR
     dev["Developer laptop"] -- "git push" --> repo["GitHub repo"]
     repo -- "Actions: ruff, pytest, docker build" --> ci["CI"]
-    repo -- "schedule 0 3 * * * UTC<br/>or workflow_dispatch" --> app["Actions: daily-sync.yml<br/>docker build → docker run main.py<br/>ubuntu-latest runner"]
+    repo -- "schedule 0 10 * * * UTC<br/>or workflow_dispatch" --> app["Actions: daily-sync.yml<br/>docker build → docker run main.py<br/>ubuntu-latest runner"]
     app -- "secret / variable" --- sec["GEMINI_API_KEY (secret)<br/>STORE_ID (variable)"]
     app -- "stdout" --> logs["Run logs + job summary"]
     app -- "upload-artifact" --> art["last_run.json artifact<br/>90 days"]
@@ -443,12 +443,12 @@ flowchart LR
 **Log format** (human-readable, one summary line machine-parsable; timestamps UTC):
 
 ```
-2026-12-21T03:00:02Z INFO  run=4f1c… starting (dry_run=False)
-2026-12-21T03:00:05Z INFO  fetched articles=399 drafts_skipped=0 pages=4
-2026-12-21T03:00:12Z INFO  cleaned docs=399 words=373265 est_chunks=1271 -> articles/
-2026-12-21T03:00:15Z INFO  diff add=2 update=1 skip=396 delete=0 heal=0 stale=0 unmanaged=0
-2026-12-21T03:00:31Z INFO  added   how-to-…-58353855836307
-2026-12-21T03:00:32Z INFO  SUMMARY {"run_id":"4f1c…","status":"success","provider":"gemini","counts":{"added":2,"updated":1,"skipped":396,…},"embedding":{"files_embedded":3,"est_chunks_embedded":9,"store_total_files":399,…},"duration_s":30.2}
+2026-12-21T10:00:02Z INFO  run=4f1c… starting (dry_run=False)
+2026-12-21T10:00:05Z INFO  fetched articles=399 drafts_skipped=0 pages=4
+2026-12-21T10:00:12Z INFO  cleaned docs=399 words=373265 est_chunks=1271 -> articles/
+2026-12-21T10:00:15Z INFO  diff add=2 update=1 skip=396 delete=0 heal=0 stale=0 unmanaged=0
+2026-12-21T10:00:31Z INFO  added   how-to-…-58353855836307
+2026-12-21T10:00:32Z INFO  SUMMARY {"run_id":"4f1c…","status":"success","provider":"gemini","counts":{"added":2,"updated":1,"skipped":396,…},"embedding":{"files_embedded":3,"est_chunks_embedded":9,"store_total_files":399,…},"duration_s":30.2}
 ```
 
 `last_run.json` = the SUMMARY object + per-item list (`article_id`, `action`, `slug`, `old_file_id`, `new_file_id`, `reason`).
