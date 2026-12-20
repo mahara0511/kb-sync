@@ -5,7 +5,7 @@ OptiBot answers OptiSigns support questions from the official help center and ci
 - **Sync job.** Mirrors every Zendesk help-center article as clean Markdown into a **Gemini File Search store**. Each daily run uploads only the articles that are new or changed.
 - **Assistant.** Answers through a CLI or a REST API (Swagger UI included) with up to 3 `Article URL:` citations per reply.
 
-**Daily job logs:** <!-- TODO: replace OWNER/REPO --> [GitHub Actions runs](https://github.com/OWNER/REPO/actions/workflows/daily-sync.yml) (each run has a summary table and a `last_run.json` artifact) · **Docs:** [Architecture](docs/ARCHITECTURE.md) · [API spec](docs/API_SPEC.md) · [OpenAPI schema](docs/openapi.json)
+**Daily job logs:** [GitHub Actions runs](https://github.com/mahara0511/kb-sync/actions/workflows/daily-sync.yml) (each run has a summary table and a `last_run.json` artifact) · **Docs:** [Architecture](docs/ARCHITECTURE.md) · [API spec](docs/API_SPEC.md) · [OpenAPI schema](docs/openapi.json)
 
 ![OptiBot answering "How do I add a YouTube video?" with cited URLs](docs/screenshot.png)
 
