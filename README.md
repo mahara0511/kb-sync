@@ -29,7 +29,7 @@ python main.py                        # full sync; the first run creates the sto
 uvicorn kbsync.api.app:app            # backend API, Swagger UI at http://127.0.0.1:8000/docs
 curl -s http://127.0.0.1:8000/api/v1/chat -H "Content-Type: application/json" \
   -d '{"message": "How do I add a YouTube video?"}'
-pytest                                # 86 offline tests
+pytest                                # 84 offline tests
 ```
 
 Each sync uploads only new or changed articles and ends with `SUMMARY {"counts":{"added":…,"updated":…,"skipped":…}}`. The same data is written to `last_run.json`.
