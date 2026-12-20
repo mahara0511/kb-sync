@@ -152,7 +152,7 @@
   <!-- GitHub Actions -> Sync Job -->
   <path class="rel" d="M1338,415 L1202,415"/>
   <text class="lbl" x="1284" y="401" text-anchor="middle">Triggers daily</text>
-  <text class="tech" x="1284" y="436" text-anchor="middle">[Cron 09:25 UTC]</text>
+  <text class="tech" x="1284" y="436" text-anchor="middle">[Cron 10:30 UTC]</text>
 
   <!-- Sync Job -> Zendesk -->
   <path class="rel" d="M1190,492 L1360,638"/>

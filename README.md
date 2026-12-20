@@ -45,7 +45,7 @@ docker run --rm -p 8000:8000 --env-file .env kb-sync -m uvicorn kbsync.api.app:a
 
 ## Daily job
 
-GitHub Actions ([`daily-sync.yml`](.github/workflows/daily-sync.yml)) builds the image and runs it every day at 09:25 UTC. It uses GitHub's free hosted runners, which keep the logs and run artifacts in one public place. Each run shows an added/updated/skipped table on its summary page. It also keeps two artifacts for 90 days: `last_run.json` (the run report) and the Markdown corpus. To run it on a fork, add the secret `GEMINI_API_KEY` and the variable `STORE_ID` under *Settings → Secrets and variables → Actions*.
+GitHub Actions ([`daily-sync.yml`](.github/workflows/daily-sync.yml)) builds the image and runs it every day at 10:30 UTC. It uses GitHub's free hosted runners, which keep the logs and run artifacts in one public place. Each run shows an added/updated/skipped table on its summary page. It also keeps two artifacts for 90 days: `last_run.json` (the run report) and the Markdown corpus. To run it on a fork, add the secret `GEMINI_API_KEY` and the variable `STORE_ID` under *Settings → Secrets and variables → Actions*.
 
 Example delta run ([log](https://github.com/mahara0511/kb-sync/actions/runs/50602773870)): `added=1 updated=1 skipped=397`, 2 files (about 5 chunks) embedded in 11 s. A run with no changes reports `skipped=399`.
 

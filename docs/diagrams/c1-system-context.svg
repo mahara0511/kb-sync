@@ -100,7 +100,7 @@
   <!-- GitHub Actions -> OptiBot -->
   <path class="rel" d="M302,440 L458,440"/>
   <text class="lbl" x="380" y="413" text-anchor="middle">Triggers the daily</text>
-  <text class="lbl" x="380" y="428" text-anchor="middle">sync (09:25 UTC)</text>
+  <text class="lbl" x="380" y="428" text-anchor="middle">sync (10:30 UTC)</text>
   <text class="tech" x="380" y="459" text-anchor="middle">[Scheduled workflow]</text>
 
   <!-- OptiBot -> GitHub -->

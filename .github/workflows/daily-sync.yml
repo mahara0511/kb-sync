@@ -2,7 +2,7 @@ name: Daily sync
 
 on:
   schedule:
-    - cron: "25 9 * * *" # every day at 09:25 UTC (16:25 ICT)
+    - cron: "30 10 * * *" # every day at 10:30 UTC (17:30 ICT)
   workflow_dispatch:
     inputs:
       dry_run:
