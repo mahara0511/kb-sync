@@ -40,6 +40,7 @@ Each sync uploads only new or changed articles and ends with `SUMMARY {"counts":
 ```bash
 docker build -t kb-sync .
 docker run --rm -e API_KEY=<gemini-key> -e STORE_ID=fileSearchStores/<id> kb-sync main.py
+docker run --rm -p 8000:8000 --env-file .env kb-sync -m uvicorn kbsync.api.app:app --host 0.0.0.0   # backend API
 ```
 
 ## Daily job
