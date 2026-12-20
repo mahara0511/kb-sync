@@ -56,6 +56,8 @@ The container runs one sync and exits with code `0`. Exit code `1` means a confi
 2. **Actions → Daily sync → Run workflow** to run it now. The schedule takes over after that.
 3. Each run shows an added/updated/skipped table on its summary page and keeps `last_run.json` as an artifact for 90 days.
 
+Example delta run ([log](https://github.com/mahara0511/kb-sync/actions/runs/50602773870)): one article was missing from the store and one was out of date. The run reported `added=1 updated=1 skipped=397`, embedded 2 files (about 5 chunks), and took 11 s. A run with no changes reports `skipped=399`.
+
 ## Configuration
 
 | Variable | Default | Meaning |
