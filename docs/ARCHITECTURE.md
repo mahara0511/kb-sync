@@ -182,7 +182,7 @@ erDiagram
 | Entity | Lives in | Written by | Read by | Retention |
 |---|---|---|---|---|
 | ZD_* | Zendesk | OptiSigns staff | Sync Job | Source of truth |
-| ARTICLE_DOCUMENT | `articles/<slug>.md` in the container (snapshot committed to repo) | cleaner | uploader, maintainers | Rebuilt each run |
+| ARTICLE_DOCUMENT | `articles/<slug>.md`: rebuilt in the container each run, kept as the `articles-<run_id>` Actions artifact (a local snapshot is committed to the repo) | cleaner | uploader, maintainers | Rebuilt each run; artifact 90 days |
 | FILE_SEARCH_STORE / CHUNK | Gemini | uploader / Gemini | file_search | Until deleted |
 | **STORE_DOCUMENT custom_metadata** | Gemini document `custom_metadata` (≤20 entries) | uploader | diff engine | **= the state table** |
 | SYNC_RUN (+ items) | Actions run logs + job summary + `last_run.json` artifact (optional Gist mirror with `history.jsonl`) | pipeline / reporter | maintainers, backend | Artifacts and logs 90 days; Gist history if enabled |

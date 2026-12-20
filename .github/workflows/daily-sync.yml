@@ -54,3 +54,12 @@ jobs:
           path: out/last_run.json
           if-no-files-found: warn
           retention-days: 90
+
+      - name: Upload Markdown corpus
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: articles-${{ github.run_id }}
+          path: out/articles/
+          if-no-files-found: warn
+          retention-days: 90
