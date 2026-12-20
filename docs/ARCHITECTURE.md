@@ -432,7 +432,7 @@ flowchart LR
 | Updates | `deploy/run.sh` runs `git pull --ff-only` and a cached `docker build` before each sync, so the VM always runs `main`; if that fails it runs the existing image |
 | Secrets | `~/kb-sync/.env` on the VM (mode 600, passed with `--env-file`, never baked into the image); GitHub token limited to the `gist` scope; `.env.sample` in repo, `.env` git-ignored |
 | Cost | Existing VM, no extra charge; Gemini storage free, indexing ≈ $0.06 for the full corpus, deltas ≈ $0; job runtime ~20–40 s/day |
-| Manual runs | `.github/workflows/daily-sync.yml` (*Manual sync*) runs the same image on a GitHub runner on demand, with public logs |
+| Manual runs | `ssh` to the VM and run `~/kb-sync/deploy/run.sh` (logged as `trigger=manual`) |
 
 ---
 
@@ -476,5 +476,5 @@ flowchart LR
 | Gemini 429 / 5xx, free-tier rate limits | Bounded concurrency (4), polling backoff, per-item failure → exit 2 and retry next run |
 | Crash mid-run | Upload-then-delete + duplicate healing (ADR-8) + rollback of failed uploads |
 | Key leakage | No keys in code/logs; `Config.__repr__` excludes secrets; `.env` on the VM is mode 600; GitHub token has only the `gist` scope |
-| VM down or reboots | Cron resumes on boot; a missed day is caught up by the next run (the diff converges); *Manual sync* on GitHub runs the same job if needed |
+| VM down or reboots | Cron resumes on boot; a missed day is caught up by the next run (the diff converges); `deploy/run.sh` can be run by hand at any time |
 | Bad commit on `main` breaks the build | `deploy/run.sh` falls back to the existing image; CI blocks broken builds before merge |

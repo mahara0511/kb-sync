@@ -14,7 +14,6 @@ RUN pip install -r requirements.txt \
 
 COPY kbsync/ kbsync/
 COPY main.py .
-COPY scripts/ scripts/
 
 RUN useradd --create-home --uid 10001 app && chown -R app /app
 USER app

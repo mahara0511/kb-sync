@@ -48,7 +48,7 @@ An Ubuntu VM runs the sync once a day with system cron: `10 10 * * *` UTC calls 
 
 Setup on a VM: clone into `~/kb-sync`, create `.env` (`GEMINI_API_KEY`, `STORE_ID`, `GIST_ID`, and `GITHUB_TOKEN` with the `gist` scope only), then `(crontab -l 2>/dev/null; cat deploy/crontab) | crontab -`.
 
-Example delta run ([log](https://github.com/mahara0511/kb-sync/actions/runs/50602773870)): `added=1 updated=1 skipped=397`, 2 files (about 5 chunks) embedded in 11 s. A run with no changes reports `skipped=399`. The same image also runs on demand on GitHub Actions (*Manual sync* workflow).
+Example delta run ([log](https://github.com/mahara0511/kb-sync/actions/runs/50602773870), same image on a GitHub runner during testing): one article was missing from the store and one was outdated, so the run reported `added=1 updated=1 skipped=397` and embedded 2 files (about 5 chunks) in 11 s. A run with no changes reports `skipped=399`.
 
 ## Chunking strategy
 
