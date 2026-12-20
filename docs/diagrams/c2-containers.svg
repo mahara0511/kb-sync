@@ -98,8 +98,8 @@
     <rect x="1340" y="100" width="280" height="140" rx="6" fill="#999"/>
     <text class="name" x="1480" y="146">GitHub</text>
     <text class="type" x="1480" y="164">[Software System]</text>
-    <text class="desc" x="1480" y="190">Source code and the public</text>
-    <text class="desc" x="1480" y="207">run report (Gist).</text>
+    <text class="desc" x="1480" y="190">Source code; CI runs tests</text>
+    <text class="desc" x="1480" y="207">and builds on every push.</text>
   </g>
   <g>
     <rect x="1340" y="340" width="280" height="150" rx="6" fill="#999"/>
@@ -140,14 +140,14 @@
 
   <!-- Maintainer -> GitHub -->
   <path class="rel" d="M1192,165 L1338,165"/>
-  <text class="lbl" x="1265" y="151" text-anchor="middle">Reads run reports</text>
-  <text class="tech" x="1265" y="185" text-anchor="middle">[HTTPS]</text>
+  <text class="lbl" x="1265" y="151" text-anchor="middle">Pushes code to</text>
+  <text class="tech" x="1265" y="185" text-anchor="middle">[git]</text>
 
   <!-- Sync Job -> GitHub -->
   <path class="rel" d="M1170,338 L1400,242"/>
-  <text class="lbl" x="1300" y="303">Publishes run</text>
-  <text class="lbl" x="1300" y="318">report to</text>
-  <text class="tech" x="1300" y="332">[JSON/HTTPS]</text>
+  <text class="lbl" x="1300" y="303">Pulls the latest</text>
+  <text class="lbl" x="1300" y="318">code from</text>
+  <text class="tech" x="1300" y="332">[git, HTTPS]</text>
 
   <!-- VM cron -> Sync Job -->
   <path class="rel" d="M1338,415 L1202,415"/>

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Daily kb-sync run on the VM, started by system cron (see deploy/crontab).
 # Updates the checkout, rebuilds the image if needed, runs one sync in Docker, then exits.
-# Log: ~/kb-sync/logs/sync.log · run report: ~/kb-sync/logs/last_run.json (+ public Gist if GIST_ID is set)
+# Log: ~/kb-sync/logs/sync.log · run report: ~/kb-sync/logs/last_run.json
 set -u
 cd "$HOME/kb-sync" || exit 1
 mkdir -p logs
