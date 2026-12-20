@@ -1,5 +1,9 @@
 # kb-sync: OptiBot knowledge sync & assistant
 
+[![CI](https://github.com/mahara0511/kb-sync/actions/workflows/ci.yml/badge.svg)](https://github.com/mahara0511/kb-sync/actions/workflows/ci.yml)
+[![Daily sync](https://github.com/mahara0511/kb-sync/actions/workflows/daily-sync.yml/badge.svg)](https://github.com/mahara0511/kb-sync/actions/workflows/daily-sync.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
+
 Scrapes the OptiSigns help center into Markdown, keeps it in a Gemini File Search store, and answers support questions with cited article URLs.
 
 **Daily job logs:** [GitHub Actions → Daily sync](https://github.com/mahara0511/kb-sync/actions/workflows/daily-sync.yml) · **Design:** [Architecture](docs/ARCHITECTURE.md) · [API spec](docs/API_SPEC.md)
@@ -72,6 +76,18 @@ Each article is uploaded as one document. Gemini then splits it with white-space
 - The overlap keeps step-by-step instructions together across chunk boundaries.
 - Before upload, an `Article URL:` line is added under every `##` heading, so any chunk can be cited.
 - 399 articles, about 373k words, gives about 1,270 chunks. Each run logs the file and chunk counts.
+
+## Project structure
+
+```
+main.py              entry point: one sync run, then exit
+kbsync/              scraper, cleaner, renderer, diff, Gemini/OpenAI stores, pipeline, assistant
+kbsync/api/          Chat API (FastAPI, SQLite history)
+scripts/             ask.py (terminal chat), run_summary.py (Actions job summary)
+articles/            latest scraped Markdown, one <slug>.md per article
+tests/               offline unit tests
+docs/                architecture, API spec, C4 diagrams
+```
 
 ## Tests
 
