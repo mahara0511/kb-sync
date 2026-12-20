@@ -420,7 +420,7 @@ stateDiagram-v2
 flowchart LR
     dev["Developer laptop"] -- "git push" --> repo["GitHub repo"]
     repo -- "Actions: ruff, pytest, docker build" --> ci["CI"]
-    repo -- "schedule 0 10 * * * UTC<br/>or workflow_dispatch" --> app["Actions: daily-sync.yml<br/>docker build → docker run main.py<br/>ubuntu-latest runner"]
+    repo -- "schedule 25 9 * * * UTC<br/>or workflow_dispatch" --> app["Actions: daily-sync.yml<br/>docker build → docker run main.py<br/>ubuntu-latest runner"]
     app -- "secret / variable" --- sec["GEMINI_API_KEY (secret)<br/>STORE_ID (variable)"]
     app -- "stdout" --> logs["Run logs + job summary"]
     app -- "upload-artifact" --> art["last_run.json artifact<br/>90 days"]
