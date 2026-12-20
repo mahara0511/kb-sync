@@ -8,7 +8,7 @@ Scrapes the OptiSigns help center into Markdown, keeps it in a Gemini File Searc
 
 **Daily job logs:** [GitHub Actions → Daily sync](https://github.com/mahara0511/kb-sync/actions/workflows/daily-sync.yml) · **Design:** [Architecture](docs/ARCHITECTURE.md) · [API spec](docs/API_SPEC.md)
 
-![OptiBot answering "How do I add a YouTube video?" with cited URLs](docs/screenshot.png)
+![OptiBot Chat API (Swagger UI) answering "How do I add a YouTube video?" with a cited Article URL](docs/screenshot.png)
 
 ## 1. Setup
 
