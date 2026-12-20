@@ -5,7 +5,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .tiktoken/
-# assignment brief and other local PDFs
+# local PDFs
 *.pdf
 chat.db
 last_run.json

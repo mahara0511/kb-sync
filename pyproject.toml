@@ -1,14 +1,14 @@
 [project]
 name = "kb-sync"
 version = "0.1.0"
-description = "Scrape a Zendesk help center to Markdown and keep an OpenAI vector store in sync (delta only)."
+description = "Sync a Zendesk help center into a Gemini File Search store (delta only) and answer support questions with cited articles."
 requires-python = ">=3.12"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "-m 'not live'"
-markers = ["live: hits real external APIs (needs OPENAI_API_KEY / network)"]
+markers = ["live: hits real external APIs (needs an API key and network)"]
 
 [tool.ruff]
 line-length = 110
