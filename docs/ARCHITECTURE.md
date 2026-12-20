@@ -50,7 +50,7 @@ PNG: [c2-containers.png](diagrams/c2-containers.png)
 | **Sync Job** | Python 3.12, `requests`, `beautifulsoup4`, `markdownify`, `google-genai` | One idempotent pass: fetch → normalize → hash → diff → apply delta → report | **Stateless** (reads state from the store) |
 | **Markdown corpus** | Files on disk | Human-inspectable output of the cleaner; uploaded renditions derive from it | Rebuilt every run |
 | **File Search store** | Gemini managed | Chunking, embedding, retrieval · **doubles as the sync-state store** via per-document `custom_metadata` | Durable |
-| **Run artefact** | `last_run.json` → GitHub Actions job summary + artifact (optional Gist mirror with `history.jsonl`) | Linkable evidence of each run: added / updated / skipped counts and per-item list | 90 days (Gist: durable) |
+| **Run artefact** | `last_run.json` on the VM, published to a public GitHub Gist (`last_run.json` + `history.jsonl`) | Linkable evidence of each run: added / updated / skipped counts and per-item list | 90 days (Gist: durable) |
 | **OptiBot Backend** | FastAPI, `kbsync/api/` + `kbsync/assistant.py` | `POST /api/v1/chat` (multi-turn) with the verbatim system prompt, `file_search` tool and ≤3 citations from grounding metadata; feedback, `/healthz`, `/api/v1/runs/latest`; Swagger UI at `/docs` | Stateless process |
 | **Chat DB** | SQLite (`chat.db`) | Conversations, messages, citations, feedback (§5.3) | Durable |
 | Chat Widget *(planned)* | Embeddable HTML/JS | OptiBot-style UI on top of the backend | — |
@@ -78,7 +78,7 @@ main.py ─► config ─► scraper ─► cleaner ─► renderer ─► sync 
 | ADR-6 | **One document per article** + URL breadcrumb injected at each H2 in the upload rendition | One document per section | Citations map 1:1 to articles; most chunks still carry an `Article URL:` line |
 | ADR-7 | **White-space chunking 400 words / 80 overlap** | 256/40, 512/80 (at the cap) | Measured: H2 section median 97 words, p90 416 → a chunk ≈ one section; 20% overlap keeps step continuity; stays below the 512 cap. Corpus estimate: 256/40 → 1,813 chunks · 400/80 → 1,238 · 512/80 → 976 |
 | ADR-8 | **Replace = upload-new-then-delete-old** | delete-then-upload | No window where an article is missing from retrieval; crash leaves a duplicate that the next run heals |
-| ADR-9 | **GitHub Actions scheduled workflow** running the Docker image | DigitalOcean / Railway cron, VM + crontab | Free for this load, cron + container + logs + artifacts in one place, secrets managed by GitHub, zero ops. Trade-offs: runs only on the default branch, start may be delayed under load, schedule pauses after 60 days without repo activity |
+| ADR-9 | **System cron on an Ubuntu VM** running the Docker image (`deploy/run.sh`), run report published to a public Gist | GitHub Actions `schedule`, DigitalOcean / Railway cron | Exact start time (Actions schedules can start late or be skipped), no paid platform, same image as local and CI. Each run pulls `main` and rebuilds, so deploys are a `git push`. Trade-off: one VM to keep alive, and logs are private, hence the Gist |
 
 ---
 
@@ -182,10 +182,10 @@ erDiagram
 | Entity | Lives in | Written by | Read by | Retention |
 |---|---|---|---|---|
 | ZD_* | Zendesk | OptiSigns staff | Sync Job | Source of truth |
-| ARTICLE_DOCUMENT | `articles/<slug>.md`: rebuilt in the container each run, kept as the `articles-<run_id>` Actions artifact (a local snapshot is committed to the repo) | cleaner | uploader, maintainers | Rebuilt each run; artifact 90 days |
+| ARTICLE_DOCUMENT | `articles/<slug>.md`: rebuilt each run into `~/kb-sync/logs/articles/` on the VM (a snapshot is committed to the repo) | cleaner | uploader, maintainers | Rebuilt each run |
 | FILE_SEARCH_STORE / CHUNK | Gemini | uploader / Gemini | file_search | Until deleted |
 | **STORE_DOCUMENT custom_metadata** | Gemini document `custom_metadata` (≤20 entries) | uploader | diff engine | **= the state table** |
-| SYNC_RUN (+ items) | Actions run logs + job summary + `last_run.json` artifact (optional Gist mirror with `history.jsonl`) | pipeline / reporter | maintainers, backend | Artifacts and logs 90 days; Gist history if enabled |
+| SYNC_RUN (+ items) | VM: `~/kb-sync/logs/sync.log` + `last_run.json`; public Gist: `last_run.json` + `history.jsonl` | pipeline / reporter | maintainers, backend, reviewers | Gist keeps the last 90 runs |
 
 **custom_metadata schema on each document** (limit: 20 entries; each is `string_value` or `numeric_value`):
 
@@ -289,15 +289,15 @@ Last updated: 2026-12-11
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Cron as GitHub Actions cron
+    participant Cron as VM cron (deploy/run.sh)
     participant Job as Sync Job (main.py)
     participant ZD as Zendesk API
     participant FS as Gemini File Search
     participant OP as Gemini Operations
-    participant A as Actions run (summary + artifact)
-    participant G as GitHub Gist (optional)
+    participant G as GitHub Gist (public)
 
-    Cron->>Job: docker build + docker run (env: API_KEY from secret, STORE_ID from variable)
+    Cron->>Cron: 10:10 UTC: flock, git pull, docker build (cached)
+    Cron->>Job: docker run --env-file .env kb-sync main.py
     Job->>Job: validate config, run_id = uuid4
     loop until meta.has_more == false (≈4 pages)
         Job->>ZD: GET /help_center/en-us/articles.json?page[size]=100&include=sections,categories
@@ -322,12 +322,8 @@ sequenceDiagram
     Job->>FS: DELETE duplicates and removed articles (force=true)
     Job->>Job: log summary line
     Job->>Job: write last_run.json (mounted /out volume)
-    opt GIST_ID and GITHUB_TOKEN set
-        Job->>G: PATCH /gists/{id} last_run.json + history.jsonl
-    end
-    Job-->>Cron: exit 0
-    Cron->>A: run_summary.py → job summary table
-    Cron->>A: upload-artifact last_run.json (90 days)
+    Job->>G: PATCH /gists/{id} last_run.json + history.jsonl
+    Job-->>Cron: exit 0 (appended to logs/sync.log)
 ```
 
 ### 7.2 Updating one article safely (crash-tolerant replace)
@@ -372,7 +368,7 @@ sequenceDiagram
     Job->>Job: every article is added (no existing state)
     Job->>FS: upload all documents (same path as 7.1)
     Job-->>Dev: log "Created File Search store ... set STORE_ID=..." + SUMMARY
-    Dev->>Dev: save STORE_ID in .env and as an Actions variable
+    Dev->>Dev: save STORE_ID in .env (local and on the VM)
     Dev->>B: POST /api/v1/chat {"message": "How do I add a YouTube video?"}
     B-->>Dev: answer + citations with Article URL lines (smoke test)
 ```
@@ -420,20 +416,23 @@ stateDiagram-v2
 flowchart LR
     dev["Developer laptop"] -- "git push" --> repo["GitHub repo"]
     repo -- "Actions: ruff, pytest, docker build" --> ci["CI"]
-    repo -- "schedule 30 10 * * * UTC<br/>or workflow_dispatch" --> app["Actions: daily-sync.yml<br/>docker build → docker run main.py<br/>ubuntu-latest runner"]
-    app -- "secret / variable" --- sec["GEMINI_API_KEY (secret)<br/>STORE_ID (variable)"]
-    app -- "stdout" --> logs["Run logs + job summary"]
-    app -- "upload-artifact" --> art["last_run.json artifact<br/>90 days"]
-    app --> zd["Zendesk"] & gem["Gemini API"]
+    repo -- "git pull on each run" --> vm["Ubuntu 24.04 VM (ARM64)<br/>cron 10 10 * * * UTC → deploy/run.sh<br/>docker build → docker run main.py"]
+    vm -- "--env-file" --- sec[".env (chmod 600)<br/>GEMINI_API_KEY, STORE_ID,<br/>GIST_ID, GITHUB_TOKEN"]
+    vm -- "stdout" --> logs["logs/sync.log<br/>logs/last_run.json"]
+    vm -- "PATCH" --> gist["Public Gist<br/>last_run.json + history.jsonl"]
+    vm --> zd["Zendesk"] & gem["Gemini API"]
 ```
 
 | Concern | Choice |
 |---|---|
 | Image | `python:3.12-slim`, non-root user, `PYTHONUNBUFFERED=1`, deps pinned in `requirements.txt` |
 | Entrypoint | `ENTRYPOINT ["python"]`, `CMD ["main.py"]` → `docker run -e API_KEY=… image main.py` runs one sync and exits |
-| Concurrency | `concurrency: daily-sync` keeps one run at a time; the job is idempotent, so a manual run next to the scheduled one is harmless (the diff converges) |
-| Secrets | GitHub Actions secret `GEMINI_API_KEY` (masked in logs) and variable `STORE_ID`; workflow token is read-only; `.env.sample` in repo, `.env` git-ignored |
-| Cost | Actions minutes free for public repos (well inside the free quota for private ones); Gemini storage free, indexing ≈ $0.06 for the full corpus, deltas ≈ $0; job runtime ~1–3 min/day |
+| Scheduler | System cron on the VM (UTC): `10 10 * * * KB_TRIGGER=cron ~/kb-sync/deploy/run.sh` (see `deploy/crontab`). Each log block records `trigger=cron` or `trigger=manual` |
+| Concurrency | `flock` in `deploy/run.sh` keeps one run at a time; the job is idempotent, so a manual run next to the scheduled one is harmless (the diff converges) |
+| Updates | `deploy/run.sh` runs `git pull --ff-only` and a cached `docker build` before each sync, so the VM always runs `main`; if that fails it runs the existing image |
+| Secrets | `~/kb-sync/.env` on the VM (mode 600, passed with `--env-file`, never baked into the image); GitHub token limited to the `gist` scope; `.env.sample` in repo, `.env` git-ignored |
+| Cost | Existing VM, no extra charge; Gemini storage free, indexing ≈ $0.06 for the full corpus, deltas ≈ $0; job runtime ~20–40 s/day |
+| Manual runs | `.github/workflows/daily-sync.yml` (*Manual sync*) runs the same image on a GitHub runner on demand, with public logs |
 
 ---
 
@@ -452,14 +451,14 @@ flowchart LR
 
 `last_run.json` = the SUMMARY object + per-item list (`article_id`, `action`, `slug`, `old_file_id`, `new_file_id`, `reason`).
 
-**Where to look after a scheduled run** (GitHub → Actions → *Daily sync*):
+**Where to look after a scheduled run:**
 
 | Signal | Location |
 |---|---|
-| Full log stream (fetch, diff, each upload, `SUMMARY` line) | Run logs, step *Run sync* |
-| Added / updated / skipped / deleted / failed table + changed articles | Run summary page (`scripts/run_summary.py`) |
-| Machine-readable report | Artifact `last-run-<run_id>` → `last_run.json` (90 days) |
-| Failure alert | Red run + GitHub's e-mail notification to the workflow owner (exit code 1 or 2) |
+| Public run report (counts, embedding, status) | [Gist](https://gist.github.com/mahara0511/6e6f36ea34a10e9ec6e044e4332c580e): `last_run.json` (latest) and `history.jsonl` (last 90 runs) |
+| Full log stream (fetch, diff, each upload, `SUMMARY` line) | VM: `~/kb-sync/logs/sync.log`, one block per run with `trigger=cron` |
+| Proof that cron started it | VM: `journalctl -u cron` shows the `CMD (KB_TRIGGER=cron …)` line at 10:10 UTC |
+| Failure signal | `exit=1` / `exit=2` in `sync.log` and `"status"` in the Gist |
 | Latest run, from the backend | `GET /api/v1/runs/latest` (reads `last_run.json`) |
 
 **Exit codes:** `0` success (including "nothing changed") · `1` fatal (config/auth/Zendesk unreachable/<30 articles; nothing mutated) · `2` partial (some items failed; others applied).
@@ -476,5 +475,6 @@ flowchart LR
 | Cleaner change reformats every doc → full re-upload | Expected and correct (hash of rendition); `DRY_RUN=true` previews delta first |
 | Gemini 429 / 5xx, free-tier rate limits | Bounded concurrency (4), polling backoff, per-item failure → exit 2 and retry next run |
 | Crash mid-run | Upload-then-delete + duplicate healing (ADR-8) + rollback of failed uploads |
-| Key leakage | No keys in code/logs; `Config.__repr__` excludes secrets; key stored as an Actions secret (masked in logs) |
-| Scheduled workflow paused (60 days without repo activity) or started late | Manual `workflow_dispatch` re-runs the same job; the diff converges whenever it runs |
+| Key leakage | No keys in code/logs; `Config.__repr__` excludes secrets; `.env` on the VM is mode 600; GitHub token has only the `gist` scope |
+| VM down or reboots | Cron resumes on boot; a missed day is caught up by the next run (the diff converges); *Manual sync* on GitHub runs the same job if needed |
+| Bad commit on `main` breaks the build | `deploy/run.sh` falls back to the existing image; CI blocks broken builds before merge |

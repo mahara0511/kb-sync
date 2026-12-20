@@ -98,16 +98,16 @@
     <rect x="1340" y="100" width="280" height="140" rx="6" fill="#999"/>
     <text class="name" x="1480" y="146">GitHub</text>
     <text class="type" x="1480" y="164">[Software System]</text>
-    <text class="desc" x="1480" y="190">Source code and an optional</text>
-    <text class="desc" x="1480" y="207">public run report (Gist).</text>
+    <text class="desc" x="1480" y="190">Source code and the public</text>
+    <text class="desc" x="1480" y="207">run report (Gist).</text>
   </g>
   <g>
     <rect x="1340" y="340" width="280" height="150" rx="6" fill="#999"/>
-    <text class="name" x="1480" y="388">GitHub Actions</text>
+    <text class="name" x="1480" y="388">Ubuntu VM</text>
     <text class="type" x="1480" y="406">[Software System]</text>
-    <text class="desc" x="1480" y="434">Scheduled workflow: runs</text>
-    <text class="desc" x="1480" y="451">the container daily, keeps</text>
-    <text class="desc" x="1480" y="468">logs + last_run.json artifact.</text>
+    <text class="desc" x="1480" y="434">System cron runs the</text>
+    <text class="desc" x="1480" y="451">container daily; keeps</text>
+    <text class="desc" x="1480" y="468">logs/sync.log.</text>
   </g>
   <g>
     <rect x="1340" y="640" width="280" height="150" rx="6" fill="#999"/>
@@ -149,10 +149,10 @@
   <text class="lbl" x="1300" y="318">report to</text>
   <text class="tech" x="1300" y="332">[JSON/HTTPS]</text>
 
-  <!-- GitHub Actions -> Sync Job -->
+  <!-- VM cron -> Sync Job -->
   <path class="rel" d="M1338,415 L1202,415"/>
   <text class="lbl" x="1284" y="401" text-anchor="middle">Triggers daily</text>
-  <text class="tech" x="1284" y="436" text-anchor="middle">[Cron 10:30 UTC]</text>
+  <text class="tech" x="1284" y="436" text-anchor="middle">[cron 10:10 UTC]</text>
 
   <!-- Sync Job -> Zendesk -->
   <path class="rel" d="M1190,492 L1360,638"/>

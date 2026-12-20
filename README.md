@@ -1,11 +1,10 @@
 # kb-sync: OptiBot knowledge sync & assistant
 
 [![CI](https://github.com/mahara0511/kb-sync/actions/workflows/ci.yml/badge.svg)](https://github.com/mahara0511/kb-sync/actions/workflows/ci.yml)
-[![Daily sync](https://github.com/mahara0511/kb-sync/actions/workflows/daily-sync.yml/badge.svg)](https://github.com/mahara0511/kb-sync/actions/workflows/daily-sync.yml)
 
 Scrapes the OptiSigns help center into Markdown, keeps it in a Gemini File Search store, and answers support questions with cited article URLs.
 
-**Daily job logs:** [GitHub Actions → Daily sync](https://github.com/mahara0511/kb-sync/actions/workflows/daily-sync.yml) · **Design:** [Architecture](docs/ARCHITECTURE.md) · [API spec](docs/API_SPEC.md)
+**Daily job logs:** [last run report + history (Gist)](https://gist.github.com/mahara0511/6e6f36ea34a10e9ec6e044e4332c580e) · **Design:** [Architecture](docs/ARCHITECTURE.md) · [API spec](docs/API_SPEC.md)
 
 ![OptiBot backend (Swagger UI) answering "How do I add a YouTube video?" with a cited Article URL](docs/screenshot.png)
 
@@ -45,9 +44,11 @@ docker run --rm -p 8000:8000 --env-file .env kb-sync -m uvicorn kbsync.api.app:a
 
 ## Daily job
 
-GitHub Actions ([`daily-sync.yml`](.github/workflows/daily-sync.yml)) builds the image and runs it every day at 10:30 UTC. It uses GitHub's free hosted runners, which keep the logs and run artifacts in one public place. Each run shows an added/updated/skipped table on its summary page. It also keeps two artifacts for 90 days: `last_run.json` (the run report) and the Markdown corpus. To run it on a fork, add the secret `GEMINI_API_KEY` and the variable `STORE_ID` under *Settings → Secrets and variables → Actions*.
+An Ubuntu VM runs the sync once a day with system cron: `10 10 * * *` UTC calls [`deploy/run.sh`](deploy/run.sh). The script pulls `main`, rebuilds the image (cached), and runs `docker run --env-file .env kb-sync main.py`. Logs go to `~/kb-sync/logs/sync.log`, one block per run tagged `trigger=cron` or `trigger=manual`. Each run publishes its report to a [public Gist](https://gist.github.com/mahara0511/6e6f36ea34a10e9ec6e044e4332c580e): `last_run.json` holds the latest added/updated/skipped counts and `history.jsonl` keeps the last 90 runs.
 
-Example delta run ([log](https://github.com/mahara0511/kb-sync/actions/runs/50602773870)): `added=1 updated=1 skipped=397`, 2 files (about 5 chunks) embedded in 11 s. A run with no changes reports `skipped=399`.
+Setup on a VM: clone into `~/kb-sync`, create `.env` (`GEMINI_API_KEY`, `STORE_ID`, `GIST_ID`, and `GITHUB_TOKEN` with the `gist` scope only), then `(crontab -l 2>/dev/null; cat deploy/crontab) | crontab -`.
+
+Example delta run ([log](https://github.com/mahara0511/kb-sync/actions/runs/50602773870)): `added=1 updated=1 skipped=397`, 2 files (about 5 chunks) embedded in 11 s. A run with no changes reports `skipped=399`. The same image also runs on demand on GitHub Actions (*Manual sync* workflow).
 
 ## Chunking strategy
 

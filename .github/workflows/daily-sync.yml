@@ -1,8 +1,8 @@
-name: Daily sync
+name: Manual sync
 
+# The daily schedule runs on the Ubuntu VM (system cron, see deploy/). This workflow only
+# runs the same image on demand on a GitHub runner, e.g. to demo a sync with public logs.
 on:
-  schedule:
-    - cron: "30 10 * * *" # every day at 10:30 UTC (17:30 ICT)
   workflow_dispatch:
     inputs:
       dry_run:

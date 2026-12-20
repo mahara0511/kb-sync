@@ -8,7 +8,7 @@
 
 | # | Interface | Direction | Used by |
 |---|---|---|---|
-| A | Sync Job runtime contract (env, CLI, exit codes, output) | exposed | GitHub Actions schedule, `docker run` |
+| A | Sync Job runtime contract (env, CLI, exit codes, output) | exposed | VM cron (`deploy/run.sh`), `docker run` |
 | B1 | Zendesk: list articles | consumed | scraper |
 | B2 | Zendesk: show article (conditional GET) | consumed | scraper (optional) |
 | C1 | Gemini File Search stores: create / get | consumed | `GeminiStore` (bootstrap, totals) |

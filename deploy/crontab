@@ -1,0 +1,3 @@
+# kb-sync: daily help-center sync at 10:10 UTC (VM timezone is UTC).
+# Install: (crontab -l 2>/dev/null; cat deploy/crontab) | crontab -
+10 10 * * * KB_TRIGGER=cron $HOME/kb-sync/deploy/run.sh >> $HOME/kb-sync/logs/sync.log 2>&1
