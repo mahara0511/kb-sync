@@ -1,4 +1,4 @@
-"""Chat API with a fake answerer: contract, persistence, history, errors, Swagger schema."""
+"""Backend API with a fake answerer: contract, persistence, history, errors, Swagger schema."""
 
 import json
 

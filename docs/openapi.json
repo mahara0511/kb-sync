@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "OptiBot Mini Chat API",
+    "title": "OptiBot Backend API",
     "description": "\nOptiBot answers OptiSigns support questions **only from the synced help-center articles**\n(Gemini File Search) and cites up to 3 `Article URL:` lines per reply.\n\n* `POST /api/v1/chat`: ask a question; pass `conversation_id` to keep context.\n* `POST /api/v1/messages/{message_id}/feedback`: rate an answer.\n* `GET /api/v1/runs/latest`: summary of the last daily sync (added / updated / skipped).\n\nErrors use one envelope: `{\"error\": {\"code\": \"...\", \"message\": \"...\"}}`.\n",
     "version": "1.0.0"
   },

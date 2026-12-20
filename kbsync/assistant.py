@@ -1,6 +1,6 @@
 """OptiBot: answer a question from the File Search store, with up to 3 cited article URLs.
 
-Shared by the CLI (scripts/ask.py) and the Chat API (kbsync/api).
+Used by the backend API (kbsync/api).
 """
 
 from __future__ import annotations

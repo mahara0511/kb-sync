@@ -48,20 +48,12 @@
 
   <!-- ===== Containers (applications) ===== -->
   <g>
-    <rect x="80" y="340" width="250" height="150" rx="6" fill="#438dd5"/>
-    <text class="name" x="205" y="388">OptiBot CLI</text>
-    <text class="type" x="205" y="406">[Container: Python script]</text>
-    <text class="desc" x="205" y="434">scripts/ask.py: ask OptiBot</text>
-    <text class="desc" x="205" y="451">from the terminal and see</text>
-    <text class="desc" x="205" y="468">the cited articles.</text>
-  </g>
-  <g>
-    <rect x="420" y="340" width="300" height="150" rx="6" fill="#438dd5"/>
-    <text class="name" x="570" y="388">Chat API</text>
-    <text class="type" x="570" y="406">[Container: Python, FastAPI]</text>
-    <text class="desc" x="570" y="434">Multi-turn chat with citations,</text>
-    <text class="desc" x="570" y="451">feedback, health and run status.</text>
-    <text class="desc" x="570" y="468">Swagger UI at /docs.</text>
+    <rect x="250" y="340" width="380" height="150" rx="6" fill="#438dd5"/>
+    <text class="name" x="440" y="388">OptiBot Backend</text>
+    <text class="type" x="440" y="406">[Container: Python, FastAPI]</text>
+    <text class="desc" x="440" y="434">REST API: answers questions with the OptiBot</text>
+    <text class="desc" x="440" y="451">prompt and up to 3 cited articles, multi-turn</text>
+    <text class="desc" x="440" y="468">history, feedback, run status. Swagger at /docs.</text>
   </g>
   <g>
     <rect x="900" y="340" width="300" height="150" rx="6" fill="#438dd5"/>
@@ -74,13 +66,13 @@
 
   <!-- ===== Containers (data stores) ===== -->
   <g>
-    <ellipse cx="530" cy="776" rx="110" ry="14" fill="#438dd5"/>
-    <rect x="420" y="654" width="220" height="122" fill="#438dd5"/>
-    <ellipse cx="530" cy="654" rx="110" ry="14" fill="#438dd5" stroke="#2e6295" stroke-width="1.5"/>
-    <text class="sname" x="530" y="696">Chat Database</text>
-    <text class="type" x="530" y="713">[Container: SQLite]</text>
-    <text class="sdesc" x="530" y="738">Conversations, messages,</text>
-    <text class="sdesc" x="530" y="754">citations and feedback.</text>
+    <ellipse cx="360" cy="776" rx="110" ry="14" fill="#438dd5"/>
+    <rect x="250" y="654" width="220" height="122" fill="#438dd5"/>
+    <ellipse cx="360" cy="654" rx="110" ry="14" fill="#438dd5" stroke="#2e6295" stroke-width="1.5"/>
+    <text class="sname" x="360" y="696">Chat Database</text>
+    <text class="type" x="360" y="713">[Container: SQLite]</text>
+    <text class="sdesc" x="360" y="738">Conversations, messages,</text>
+    <text class="sdesc" x="360" y="754">citations and feedback.</text>
   </g>
   <g>
     <ellipse cx="790" cy="776" rx="90" ry="14" fill="#438dd5"/>
@@ -135,16 +127,10 @@
   </g>
 
   <!-- ===== Relationships ===== -->
-  <!-- End-user -> CLI -->
-  <path class="rel" d="M350,232 L245,338"/>
-  <text class="lbl" x="280" y="258" text-anchor="end">Asks questions</text>
-  <text class="lbl" x="280" y="273" text-anchor="end">using</text>
-  <text class="tech" x="280" y="287" text-anchor="end">[Terminal]</text>
-
-  <!-- End-user -> Chat API -->
-  <path class="rel" d="M450,232 L540,338"/>
-  <text class="lbl" x="500" y="264">Asks questions using</text>
-  <text class="tech" x="500" y="279">[JSON/HTTPS, Swagger UI]</text>
+  <!-- End-user -> Backend -->
+  <path class="rel" d="M400,232 L400,338"/>
+  <text class="lbl" x="412" y="264">Asks questions using</text>
+  <text class="tech" x="412" y="279">[JSON/HTTPS, Swagger UI]</text>
 
   <!-- Maintainer -> Sync Job -->
   <path class="rel" d="M1050,232 L1050,338"/>
@@ -184,26 +170,21 @@
   <text class="lbl" x="888" y="560">Writes</text>
   <text class="tech" x="888" y="574">[JSON]</text>
 
-  <!-- Chat API -> Run Report -->
-  <path class="rel" d="M712,492 L762,638"/>
-  <text class="lbl" x="727" y="560" text-anchor="end">Reads</text>
-  <text class="tech" x="727" y="574" text-anchor="end">[JSON]</text>
+  <!-- Backend -> Run Report -->
+  <path class="rel" d="M610,492 L762,638"/>
+  <text class="lbl" x="704" y="560">Reads</text>
+  <text class="tech" x="704" y="574">[JSON]</text>
 
-  <!-- Chat API -> Chat DB -->
-  <path class="rel" d="M530,492 L530,638"/>
-  <text class="lbl" x="520" y="553" text-anchor="end">Reads from and</text>
-  <text class="lbl" x="520" y="568" text-anchor="end">writes to</text>
-  <text class="tech" x="520" y="582" text-anchor="end">[SQL]</text>
+  <!-- Backend -> Chat DB -->
+  <path class="rel" d="M360,492 L360,638"/>
+  <text class="lbl" x="350" y="553" text-anchor="end">Reads from and</text>
+  <text class="lbl" x="350" y="568" text-anchor="end">writes to</text>
+  <text class="tech" x="350" y="582" text-anchor="end">[SQL]</text>
 
-  <!-- Chat API -> Gemini (channel between Chat DB and Run Report) -->
-  <path class="rel" d="M670,492 L670,958"/>
-  <text class="lbl" x="660" y="836" text-anchor="end">Asks questions of</text>
-  <text class="tech" x="660" y="850" text-anchor="end">[generateContent, JSON/HTTPS]</text>
-
-  <!-- CLI -> Gemini -->
-  <path class="rel" d="M205,492 L205,1035 L558,1035"/>
-  <text class="lbl" x="380" y="1025" text-anchor="middle">Asks questions of</text>
-  <text class="tech" x="380" y="1053" text-anchor="middle">[generateContent, JSON/HTTPS]</text>
+  <!-- Backend -> Gemini (channel between Chat DB and Run Report) -->
+  <path class="rel" d="M590,492 L590,958"/>
+  <text class="lbl" x="580" y="836" text-anchor="end">Asks questions of</text>
+  <text class="tech" x="580" y="850" text-anchor="end">[generateContent, JSON/HTTPS]</text>
 
   <!-- Sync Job -> Gemini (channel between Run Report and Markdown) -->
   <path class="rel" d="M940,492 L940,1035 L882,1035"/>

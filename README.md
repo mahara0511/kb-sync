@@ -8,7 +8,9 @@ Scrapes the OptiSigns help center into Markdown, keeps it in a Gemini File Searc
 
 **Daily job logs:** [GitHub Actions → Daily sync](https://github.com/mahara0511/kb-sync/actions/workflows/daily-sync.yml) · **Design:** [Architecture](docs/ARCHITECTURE.md) · [API spec](docs/API_SPEC.md)
 
-![OptiBot Chat API (Swagger UI) answering "How do I add a YouTube video?" with a cited Article URL](docs/screenshot.png)
+![OptiBot backend (Swagger UI) answering "How do I add a YouTube video?" with a cited Article URL](docs/screenshot.png)
+
+The assistant uses the verbatim OptiBot system prompt and the Gemini `file_search` tool. It is served by the backend API because AI Studio cannot attach a File Search store created through the API.
 
 ## 1. Setup
 
@@ -31,13 +33,18 @@ python main.py                       # scrape everything and upload to Gemini
 
 The first run creates the File Search store and logs `set STORE_ID=fileSearchStores/...`. Put that value in `.env`. Later runs reuse the store and upload only new or changed articles. Every run ends with a log line such as `SUMMARY {"counts":{"added":2,"updated":1,"skipped":396,...}}` and writes the same data to `last_run.json`.
 
-## 3. Ask OptiBot
+## 3. Run the backend
 
 ```bash
-python scripts/ask.py "How do I add a YouTube video?"   # one question
-python scripts/ask.py                                   # interactive chat
-uvicorn kbsync.api.app:app                              # REST API → http://127.0.0.1:8000/docs
+uvicorn kbsync.api.app:app           # Swagger UI at http://127.0.0.1:8000/docs
 ```
+
+```bash
+curl -s http://127.0.0.1:8000/api/v1/chat -H "Content-Type: application/json" \
+  -d '{"message": "How do I add a YouTube video?"}'
+```
+
+The response contains `answer`, up to 3 `citations` (title and URL), and a `conversation_id`. Send that `conversation_id` with the next message to ask a follow-up. Other endpoints: `GET /healthz`, `GET /api/v1/runs/latest`, and `POST /api/v1/messages/{id}/feedback`.
 
 ## 4. Run with Docker
 
@@ -84,8 +91,8 @@ Each article is uploaded as one document. Gemini then splits it with white-space
 ```
 main.py              entry point: one sync run, then exit
 kbsync/              scraper, cleaner, renderer, diff, Gemini/OpenAI stores, pipeline, assistant
-kbsync/api/          Chat API (FastAPI, SQLite history)
-scripts/             ask.py (terminal chat), run_summary.py (Actions job summary)
+kbsync/api/          backend API (FastAPI, SQLite chat history)
+scripts/             run_summary.py (job summary for GitHub Actions)
 articles/            latest scraped Markdown, one <slug>.md per article
 tests/               offline unit tests
 docs/                architecture, API spec, C4 diagrams

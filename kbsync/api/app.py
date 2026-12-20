@@ -1,4 +1,4 @@
-"""OptiBot Chat API.
+"""OptiBot Backend API (FastAPI).
 
     uvicorn kbsync.api.app:app --reload        # then open http://127.0.0.1:8000/docs (Swagger UI)
 
@@ -97,7 +97,7 @@ def create_app(
 ) -> FastAPI:
     load_dotenv()
     app = FastAPI(
-        title="OptiBot Mini Chat API",
+        title="OptiBot Backend API",
         version="1.0.0",
         description=DESCRIPTION,
         openapi_tags=[

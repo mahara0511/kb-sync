@@ -14,11 +14,11 @@
 | C1 | Gemini File Search stores: create / get | consumed | `GeminiStore` (bootstrap, totals) |
 | C2 | Gemini: upload to store + poll operation | consumed | `GeminiStore.upsert` |
 | C3 | Gemini documents: list / delete | consumed | diff engine, `GeminiStore.remove` |
-| C4 | Gemini `generateContent` + `file_search` | consumed | `kbsync/assistant.py`, `scripts/ask.py` |
+| C4 | Gemini `generateContent` + `file_search` | consumed | `kbsync/assistant.py` (backend) |
 | C5 | OpenAI Files + Vector Stores (alternative adapter) | consumed | `OpenAIStore` (`PROVIDER=openai`) |
 | D1 | GitHub Gists: update | consumed | reporter |
 | E | Internal Python ports (interfaces between modules) | internal | all modules, tests |
-| F | Chat API — FastAPI, Swagger UI at `/docs`, schema [openapi.json](openapi.json) | exposed | Chat Widget, integrations |
+| F | OptiBot Backend API — FastAPI, Swagger UI at `/docs`, schema [openapi.json](openapi.json) | exposed | Chat Widget, integrations |
 | G | Cross-cutting: retries, timeouts, errors, security | — | all |
 
 ---
@@ -32,7 +32,7 @@ docker build -t kb-sync .
 docker run --rm -e API_KEY=... kb-sync main.py               # single run
 docker run --rm --env-file .env kb-sync                       # typical
 python main.py --dry-run --limit 40                            # local, no key needed
-python scripts/ask.py "How do I add a YouTube video?"          # assistant
+uvicorn kbsync.api.app:app                                    # backend API (assistant)
 ```
 
 ### A.2 Configuration
@@ -43,7 +43,7 @@ python scripts/ask.py "How do I add a YouTube video?"          # assistant
 | `GEMINI_API_KEY` / `GOOGLE_API_KEY` / `API_KEY` | — | ✔ (gemini) | — | First non-empty wins in that order. Never logged |
 | `OPENAI_API_KEY` / `API_KEY` | — | ✔ (openai) | — | |
 | `STORE_ID` (alias `VECTOR_STORE_ID`) | `--store` | – | — | Absent → create a store and print its id. Gemini: `fileSearchStores/…` |
-| `GEMINI_MODEL` | — | – | `gemini-3.5-flash-lite` | Used by `scripts/ask.py`; on 404 the script lists available models |
+| `GEMINI_MODEL` | — | – | `gemini-3.5-flash-lite` | Model the backend uses to answer questions |
 | `ZENDESK_BASE_URL` | — | – | `https://support.optisigns.com` | |
 | `ZENDESK_LOCALE` | — | – | `en-us` | |
 | `MAX_ARTICLES` | `--limit` | – | `0` (= all) | Must be ≥30 if set; otherwise config error |
@@ -351,13 +351,13 @@ def plan(desired, actual, *, pipeline_version, prune=False) -> Plan: ...        
 
 ---
 
-## F. Chat API — OpenAPI 3.1 (implemented: `kbsync/api/`)
+## F. OptiBot Backend API — OpenAPI 3.1 (implemented: `kbsync/api/`)
 
 Run `uvicorn kbsync.api.app:app` → **Swagger UI** `http://127.0.0.1:8000/docs`, ReDoc `/redoc`, schema `/openapi.json` (exported to [docs/openapi.json](openapi.json)). `/api/v1/chat/stream` is on the roadmap; everything else below is implemented.
 
 ```yaml
 openapi: 3.1.0
-info: { title: OptiBot Mini Chat API, version: 1.0.0 }
+info: { title: OptiBot Backend API, version: 1.0.0 }
 servers: [ { url: http://localhost:8000 } ]
 paths:
   /healthz:

@@ -1,6 +1,6 @@
 # OptiBot — Architecture
 
-> OptiBot keeps the OptiSigns help center mirrored in a **Gemini File Search store** (daily, delta only) and answers support questions with cited article URLs, from a CLI or a REST API.
+> OptiBot keeps the OptiSigns help center mirrored in a **Gemini File Search store** (daily, delta only) and answers support questions with cited article URLs through a backend REST API.
 > Interface contracts: [API_SPEC.md](API_SPEC.md). The core is provider-neutral; an OpenAI Vector Store adapter implements the same port (`PROVIDER=openai`).
 
 ---
@@ -25,7 +25,7 @@
 | Gemini File Search: storage free, indexing $0.15 / 1M tokens, query-time embeddings free; Free tier store limit 1 GB | Whole corpus ≈ $0.06 one-time; daily deltas ≈ $0 |
 | Gemini documents carry `custom_metadata` (≤20 entries) and `documents.list` returns it | Sync state can live in the store itself (ADR-4) |
 | Gemini white-space chunking counts **words**, max 512 per chunk; deleting a document with chunks needs `force=true` | Chunk config in words (ADR-7); delete always forced |
-| No documented way to attach an API-created File Search store in the AI Studio UI | Assistant is served through our own CLI and Chat API (ADR-3) |
+| No documented way to attach an API-created File Search store in the AI Studio UI | Assistant is served through our own backend API (ADR-3) |
 
 ---
 
@@ -50,11 +50,10 @@ PNG: [c2-containers.png](diagrams/c2-containers.png)
 | **Sync Job** | Python 3.12, `requests`, `beautifulsoup4`, `markdownify`, `google-genai` | One idempotent pass: fetch → normalize → hash → diff → apply delta → report | **Stateless** (reads state from the store) |
 | **Markdown corpus** | Files on disk | Human-inspectable output of the cleaner; uploaded renditions derive from it | Rebuilt every run |
 | **File Search store** | Gemini managed | Chunking, embedding, retrieval · **doubles as the sync-state store** via per-document `custom_metadata` | Durable |
-| **OptiBot CLI** | `scripts/ask.py` + `kbsync/assistant.py` | Verbatim system prompt, `file_search` tool, ≤3 citations from grounding metadata | None |
 | **Run artefact** | `last_run.json` → GitHub Actions job summary + artifact (optional Gist mirror with `history.jsonl`) | Linkable evidence of each run: added / updated / skipped counts and per-item list | 90 days (Gist: durable) |
-| **Chat API** | FastAPI, `kbsync/api/` | `POST /api/v1/chat` (multi-turn), feedback, `/healthz`, `/api/v1/runs/latest`; Swagger UI at `/docs` | Stateless process |
+| **OptiBot Backend** | FastAPI, `kbsync/api/` + `kbsync/assistant.py` | `POST /api/v1/chat` (multi-turn) with the verbatim system prompt, `file_search` tool and ≤3 citations from grounding metadata; feedback, `/healthz`, `/api/v1/runs/latest`; Swagger UI at `/docs` | Stateless process |
 | **Chat DB** | SQLite (`chat.db`) | Conversations, messages, citations, feedback (§5.3) | Durable |
-| Chat Widget *(planned)* | Embeddable HTML/JS | OptiBot-style UI on top of the Chat API | — |
+| Chat Widget *(planned)* | Embeddable HTML/JS | OptiBot-style UI on top of the backend | — |
 
 ### Inside the Sync Job (module view — one level below C2, for orientation)
 
@@ -73,7 +72,7 @@ main.py ─► config ─► scraper ─► cleaner ─► renderer ─► sync 
 |---|---|---|---|
 | ADR-1 | **Zendesk API**, not HTML crawling | Scrapy/Playwright on HTML pages | Clean body only (no nav/ads by construction), stable IDs, `updated_at`, 4 requests total |
 | ADR-2 | **Gemini File Search** behind a provider port | OpenAI Vector Store (kept as adapter), self-hosted pgvector | Free storage + free tier, ~$0.06 to index the corpus; citations via grounding metadata; zero infra. The port keeps OpenAI one env var away |
-| ADR-3 | **Assistant served through our own API** (`generateContent` + `file_search`): CLI + FastAPI | AI Studio UI | AI Studio has no documented way to use an API-created File Search store; owning the API gives multi-turn history, feedback, rate limiting and a stable contract |
+| ADR-3 | **Assistant served through our own API** (`generateContent` + `file_search`) in a FastAPI backend | AI Studio UI | AI Studio has no documented way to use an API-created File Search store; owning the API gives multi-turn history, feedback, rate limiting and a stable contract |
 | ADR-4 | **Sync state stored in document `custom_metadata`** (`article_id`, `content_hash`, …) | SQLite on a volume, S3 manifest, Postgres | Container is ephemeral; state lives next to the data it describes → cannot drift; no extra infra |
 | ADR-5 | **Diff by SHA-256 of the upload rendition**, `updated_at` only logged | `updated_at` / ETag only | `updated_at` changes on no-op edits; hash also catches *our* cleaner changes. `pipeline_version` forces full resync on demand |
 | ADR-6 | **One document per article** + URL breadcrumb injected at each H2 in the upload rendition | One document per section | Citations map 1:1 to articles; most chunks still carry an `Article URL:` line |
@@ -186,7 +185,7 @@ erDiagram
 | ARTICLE_DOCUMENT | `articles/<slug>.md` in the container (snapshot committed to repo) | cleaner | uploader, maintainers | Rebuilt each run |
 | FILE_SEARCH_STORE / CHUNK | Gemini | uploader / Gemini | file_search | Until deleted |
 | **STORE_DOCUMENT custom_metadata** | Gemini document `custom_metadata` (≤20 entries) | uploader | diff engine | **= the state table** |
-| SYNC_RUN (+ items) | Actions run logs + job summary + `last_run.json` artifact (optional Gist mirror with `history.jsonl`) | pipeline / reporter | maintainers, Chat API | Artifacts and logs 90 days; Gist history if enabled |
+| SYNC_RUN (+ items) | Actions run logs + job summary + `last_run.json` artifact (optional Gist mirror with `history.jsonl`) | pipeline / reporter | maintainers, backend | Artifacts and logs 90 days; Gist history if enabled |
 
 **custom_metadata schema on each document** (limit: 20 entries; each is `string_value` or `numeric_value`):
 
@@ -207,9 +206,9 @@ erDiagram
 2. `meta_content_hash == ARTICLE_DOCUMENT.content_hash` for every skipped article.
 3. A document whose upload failed is deleted in the same run (rollback); documents without `article_id` metadata are never touched (they were not created by the job).
 
-### 5.3 Chat API schema (SQLite, `kbsync/api/db.py`)
+### 5.3 Backend chat schema (SQLite, `kbsync/api/db.py`)
 
-Used by the Chat API only; the sync job stays database-free. Portable to Postgres unchanged.
+Used by the backend only; the sync job stays database-free. Portable to Postgres unchanged.
 
 ```sql
 CREATE TABLE conversation (
@@ -365,7 +364,7 @@ sequenceDiagram
     actor Dev as Maintainer
     participant Job as Sync Job
     participant FS as File Search store
-    participant CLI as scripts/ask.py
+    participant B as OptiBot Backend
 
     Dev->>Job: docker run --env-file .env image (no STORE_ID)
     Job->>FS: fileSearchStores.create {display_name kb-sync}
@@ -374,8 +373,8 @@ sequenceDiagram
     Job->>FS: upload all documents (same path as 7.1)
     Job-->>Dev: log "Created File Search store ... set STORE_ID=..." + SUMMARY
     Dev->>Dev: save STORE_ID in .env and as an Actions variable
-    Dev->>CLI: python scripts/ask.py "How do I add a YouTube video?"
-    CLI-->>Dev: answer with Article URL lines (smoke test)
+    Dev->>B: POST /api/v1/chat {"message": "How do I add a YouTube video?"}
+    B-->>Dev: answer + citations with Article URL lines (smoke test)
 ```
 
 ### 7.4 Answering a question with citations
@@ -384,7 +383,7 @@ sequenceDiagram
 sequenceDiagram
     autonumber
     actor U as End-user
-    participant C as ask.py / Chat API
+    participant C as OptiBot Backend
     participant M as Gemini generateContent
     participant FS as File Search store
 
@@ -461,7 +460,7 @@ flowchart LR
 | Added / updated / skipped / deleted / failed table + changed articles | Run summary page (`scripts/run_summary.py`) |
 | Machine-readable report | Artifact `last-run-<run_id>` → `last_run.json` (90 days) |
 | Failure alert | Red run + GitHub's e-mail notification to the workflow owner (exit code 1 or 2) |
-| Latest run for the Chat API | `GET /api/v1/runs/latest` (reads `last_run.json`) |
+| Latest run, from the backend | `GET /api/v1/runs/latest` (reads `last_run.json`) |
 
 **Exit codes:** `0` success (including "nothing changed") · `1` fatal (config/auth/Zendesk unreachable/<30 articles; nothing mutated) · `2` partial (some items failed; others applied).
 
@@ -472,7 +471,7 @@ flowchart LR
 | Risk | Mitigation |
 |---|---|
 | Chunk lacks `Article URL:` → uncited answer | Breadcrumb comment per H2 in rendition (ADR-6); citations also come from `custom_metadata.url`; `finalize()` appends URLs if the model omits them |
-| AI Studio cannot show the store | Assistant served through our CLI and Chat API (ADR-3) |
+| AI Studio cannot show the store | Assistant served through our backend API (ADR-3) |
 | Markdown MIME not documented for File Search | Upload as `text/plain` (whitespace chunking is MIME-independent) |
 | Cleaner change reformats every doc → full re-upload | Expected and correct (hash of rendition); `DRY_RUN=true` previews delta first |
 | Gemini 429 / 5xx, free-tier rate limits | Bounded concurrency (4), polling backoff, per-item failure → exit 2 and retry next run |

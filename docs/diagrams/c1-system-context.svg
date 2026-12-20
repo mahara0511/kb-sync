@@ -83,7 +83,7 @@
   <path class="rel" d="M450,232 L560,358"/>
   <text class="lbl" x="497" y="282" text-anchor="end">Asks support</text>
   <text class="lbl" x="497" y="297" text-anchor="end">questions using</text>
-  <text class="tech" x="497" y="311" text-anchor="end">[CLI, JSON/HTTPS]</text>
+  <text class="tech" x="497" y="311" text-anchor="end">[JSON/HTTPS]</text>
 
   <!-- Maintainer -> OptiBot -->
   <path class="rel" d="M790,232 L680,358"/>
